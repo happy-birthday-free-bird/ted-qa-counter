@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Ted team QA counter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#f1ede7);--panel:light-dark(#fff,#221f1c);--line:light-dark(#d3cec6,#3a3530);--muted:light-dark(#625b52,#a89f94);--ok:#1e8a4c;--okSh:#145c33;--red:#d12d1f;--redSh:#8f1d13}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+[hidden]{display:none!important}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:24px}
+h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.team{font-size:15px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 18px}
+.team b{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums}
+.who{font-size:14px;color:var(--muted);margin:-12px 0 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.link{background:none;border:0;padding:8px 0;color:var(--ink);text-decoration:underline;font-size:14px}
+/* sign-in */
+.login{max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.login h2{margin:0 0 4px;font-size:24px}
+.login p{margin:0 0 16px;color:var(--muted);font-size:15px}
+.login label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.login input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
+.primary{margin-top:18px;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--ok);color:#fff;font-weight:600;font-size:17px}
+.msg{margin-top:12px;font-size:14px;min-height:1.5em}
+.msg.err{color:var(--red)}
+/* counter */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px 16px}
+.name{font-weight:600;font-size:22px;margin-bottom:12px}
+.stats,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{margin-bottom:12px}
+.stat{background:var(--bg);border-radius:14px;padding:10px 12px}
+.lab{font-size:14px;color:var(--muted)}
+.big{font-size:clamp(36px,5.5vw,52px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;transition:transform .15s}
+.ctr{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px}
+.ctr .lab{grid-column:1/-1}
+.num{font-size:clamp(40px,6vw,60px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;transition:transform .15s}
+.bump{transform:scale(1.1)}
+.tap{width:64px;aspect-ratio:1;border-radius:50%;border:0;color:#fff;font-size:34px;font-weight:800;line-height:1;transition:transform .06s,box-shadow .06s}
+.ok .tap{background:var(--ok);box-shadow:0 5px 0 var(--okSh)}
+.back .tap{background:var(--red);box-shadow:0 5px 0 var(--redSh)}
+.tap:active{transform:translateY(4px);box-shadow:none!important}
+.undo{grid-column:1/-1;justify-self:start;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:14px}
+.split{margin-top:10px;font-size:14px;color:var(--muted)}
+button:disabled{opacity:.45;cursor:default}
+@media(max-width:380px){.pair,.stats{grid-template-columns:minmax(0,1fr)}}
+#status{margin-top:20px;font-size:14px;color:var(--muted);min-height:1.5em}
+#status.err{color:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="band">
+  <header>
+    <h1>Ted team QA counter</h1>
+    <div class="team" id="team" hidden><span>Approved <b id="tOk">–</b></span><span>Sent back <b id="tBack">–</b></span><span>Reviewed <b id="tRev">–</b></span><span>Team rate <b id="tPct">–</b></span></div>
+  </header>
+
+  <form class="login" id="login" hidden>
+    <h2>Sign in</h2>
+    <p>Only approved reviewers can use this counter.</p>
+    <label for="em">Email</label>
+    <input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button class="primary" type="submit">Sign in</button>
+    <button class="link" type="button" id="forgot">Forgot password?</button>
+    <div class="msg" id="lmsg"></div>
+  </form>
+
+  <div id="app" hidden>
+    <div class="who"><span id="me"></span><button class="link" id="out">Sign out</button></div>
+    <div class="grid" id="grid"></div>
+    <p id="status"></p>
+  </div>
+  <p id="boot">Loading…</p>
+</div>
+
+<script type="module">
+// ===================== SETUP: fill these in (see SETUP.md) =====================
+const firebaseConfig = {
+  apiKey: "AIzaSyAKzjCj3336BAitN1eNl1iGMEnOBh8-__s",
+  authDomain: "ted-qa-counter.firebaseapp.com",
+  projectId: "ted-qa-counter",
+  storageBucket: "ted-qa-counter.firebasestorage.app",
+  messagingSenderId: "409159783429",
+  appId: "1:409159783429:web:a909718a17e16f097af86c"
+};
+// The agents shown on the counter: [storage key, display name]. Keep keys unchanged once in use.
+const AGENTS = [["shane","Shane"],["logan","Logan"],["noah","Noah"],["yusuf","Yusuf"]];
+// ===============================================================================
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, collection, doc, onSnapshot, setDoc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n = v => Number.isFinite(+v) && +v > 0 ? Math.floor(+v) : 0;
+const pct = (a, b) => a + b ? Math.round(a / (a + b) * 100) + "%" : "–";
+const nameOf = e => { const s = String(e || "").split("@")[0].split(/[._-]/)[0]; return s ? s[0].toUpperCase() + s.slice(1) : "Someone"; };
+
+if (firebaseConfig.apiKey === "PASTE_HERE") {
+  $("boot").textContent = "Setup not finished: paste your Firebase settings into index.html (see SETUP.md).";
+  throw new Error("Firebase config missing");
+}
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+// ---------- counter UI ----------
+const grid = $("grid");
+grid.innerHTML = AGENTS.map(([k, nm]) => `<div class="card" data-a="${esc(k)}">
+ <div class="name">${esc(nm)}</div>
+ <div class="stats"><div class="stat"><div class="lab">Approval rate</div><div class="big pv">–</div></div><div class="stat"><div class="lab">Tickets reviewed</div><div class="big rv">–</div></div></div>
+ <div class="pair">
+  <div class="ctr ok"><div class="lab">Approved</div><div class="num" data-f="${esc(k)}">–</div><button class="tap" data-f="${esc(k)}" data-d="1" aria-label="Approved, ${esc(nm)}" disabled>✓</button><button class="undo" data-f="${esc(k)}" data-d="-1" disabled>Undo 1</button></div>
+  <div class="ctr back"><div class="lab">Sent back</div><div class="num" data-f="${esc(k)}_back">–</div><button class="tap" data-f="${esc(k)}_back" data-d="1" aria-label="Sent back, ${esc(nm)}" disabled>↩</button><button class="undo" data-f="${esc(k)}_back" data-d="-1" disabled>Undo 1</button></div>
+ </div>
+ <div class="split"></div></div>`).join("");
+
+let docs = {}, me = null, ready = false, unsub = null;
+const say = (t, err) => { $("status").textContent = t; $("status").className = err ? "err" : ""; };
+const sum = f => Object.values(docs).reduce((t, d) => t + n(d[f]), 0);
+const setNum = (el, v) => { if (ready && el.textContent !== v && el.textContent !== "–") { el.classList.add("bump"); setTimeout(() => el.classList.remove("bump"), 150); } el.textContent = ready ? v : "–"; };
+
+function render() {
+  let TO = 0, TB = 0;
+  for (const [k] of AGENTS) {
+    const card = grid.querySelector(`[data-a="${CSS.escape(k)}"]`);
+    const ok = sum(k), back = sum(k + "_back"); TO += ok; TB += back;
+    for (const el of card.querySelectorAll(".num")) setNum(el, String(sum(el.dataset.f)));
+    setNum(card.querySelector(".pv"), pct(ok, back));
+    setNum(card.querySelector(".rv"), String(ok + back));
+    const parts = [];
+    for (const [id, d] of Object.entries(docs)) {
+      const a = n(d[k]), b = n(d[k + "_back"]);
+      if (a || b) parts.push(`${id === me?.uid ? "You" : (d.name || "Someone")}: ${a} approved, ${b} sent back`);
+    }
+    card.querySelector(".split").textContent = ready ? (parts.join(" · ") || "Nothing reviewed yet") : "";
+    const mine = docs[me?.uid] || {};
+    for (const b of card.querySelectorAll(".tap")) b.disabled = !ready;
+    for (const b of card.querySelectorAll(".undo")) b.disabled = !ready || n(mine[b.dataset.f]) === 0;
+  }
+  $("tOk").textContent = ready ? TO : "–";
+  $("tBack").textContent = ready ? TB : "–";
+  $("tRev").textContent = ready ? TO + TB : "–";
+  $("tPct").textContent = ready ? pct(TO, TB) : "–";
+}
+
+grid.addEventListener("click", async e => {
+  const b = e.target.closest("button[data-f]"); if (!b || !ready || b.disabled || !me) return;
+  const f = b.dataset.f, d = Number(b.dataset.d);
+  const mine = docs[me.uid] || {};
+  if (d < 0 && n(mine[f]) === 0) return;
+  docs[me.uid] = { ...mine, [f]: n(mine[f]) + d }; render();   // instant on screen
+  try {
+    // increment() is atomic, so taps from several devices at once never overwrite each other
+    await setDoc(doc(db, "tallies", me.uid), { [f]: increment(d), name: nameOf(me.email), at: serverTimestamp() }, { merge: true });
+    say("Saved. Everyone signed in sees the new totals live.");
+  } catch (err) { say("That tap did not save. Check your connection and tap again.", true); }
+});
+
+function startCounter() {
+  ready = false; render(); say("Connecting…");
+  const timer = setTimeout(() => { if (!ready) say("Still connecting… if this stays, reload the page.", true); }, 10000);
+  unsub = onSnapshot(collection(db, "tallies"), snap => {
+    const next = {}; snap.forEach(d => { next[d.id] = d.data(); });
+    docs = next;
+    if (!ready && !snap.metadata.fromCache) { ready = true; clearTimeout(timer); say("Live. Tap ✓ for approved or ↩ for sent back, and Undo 1 if you mis-tap."); }
+    render();
+  }, err => { clearTimeout(timer); say(err.code === "permission-denied" ? "This account isn't on the reviewer list, so it can't see or add counts." : "Could not load the counts (" + (err.code || "error") + "). Reload to try again.", true); });
+}
+
+// ---------- sign-in ----------
+const lmsg = (t, err) => { $("lmsg").textContent = t; $("lmsg").className = "msg" + (err ? " err" : ""); };
+$("login").addEventListener("submit", async e => {
+  e.preventDefault();
+  const em = $("em").value.trim(), pw = $("pw").value;
+  lmsg("Signing in…");
+  try { await signInWithEmailAndPassword(auth, em, pw); }
+  catch (err) { lmsg(err.code === "auth/too-many-requests" ? "Too many attempts. Wait a minute and try again." : "Email or password is wrong.", true); }
+});
+$("forgot").addEventListener("click", async () => {
+  const em = $("em").value.trim();
+  if (!em) { lmsg("Type your email above first, then tap Forgot password.", true); return; }
+  try { await sendPasswordResetEmail(auth, em); lmsg("If that email has an account, a reset link is on its way. Check junk too."); }
+  catch { lmsg("Couldn't send the reset email. Try again in a minute.", true); }
+});
+$("out").addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, async u => {
+  $("boot").hidden = true;
+  if (unsub) { unsub(); unsub = null; }
+  me = u;
+  $("login").hidden = !!u; $("app").hidden = !u; $("team").hidden = !u;
+  if (u) { $("me").textContent = "Signed in as " + u.email; startCounter(); }
+  else { docs = {}; ready = false; $("pw").value = ""; }
+});
+</script>
+</body>
+</html>
