@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Ted team QA admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#f1ede7);--panel:light-dark(#fff,#221f1c);--line:light-dark(#d3cec6,#3a3530);--muted:light-dark(#625b52,#a89f94);--ok:#1e8a4c;--red:#d12d1f;--track:light-dark(#efe9e1,#2e2a26)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+button,input{font:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+[hidden]{display:none!important}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px;margin-bottom:8px}
+h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:0;font-weight:800}
+h2{font-size:22px;margin:32px 0 12px}
+.who{font-size:14px;color:var(--muted);display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.link{background:none;border:0;padding:8px 0;color:var(--ink);text-decoration:underline;font-size:14px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.tile .l{font-size:14px;color:var(--muted)}
+.tile .v{font-size:clamp(30px,4.5vw,44px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.people{grid-template-columns:minmax(0,1fr)}}
+.p{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pn{font-size:22px;font-weight:700}
+.last{font-size:13px;color:var(--muted)}
+.big{display:flex;gap:20px;flex-wrap:wrap;margin:10px 0 14px}
+.big div{font-size:14px;color:var(--muted)}
+.big b{display:block;font-size:34px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.big .okv b{color:var(--ok)}.big .bkv b{color:var(--red)}
+.ar{display:grid;grid-template-columns:72px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar{height:12px;border-radius:6px;background:var(--track);display:flex;overflow:hidden}
+.bar i{display:block;height:100%}
+.bar .o{background:var(--ok)}.bar .r{background:var(--red)}
+.ar .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.none{color:var(--muted);font-size:14px;margin:8px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px 20px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--muted);font-weight:600}
+tfoot td{font-weight:800;border-bottom:0}
+.okc{color:var(--ok);font-weight:600}.bkc{color:var(--red);font-weight:600}.sl{color:var(--muted)}
+.bar-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#status{margin-top:16px;font-size:14px;color:var(--muted);min-height:1.5em}
+#status.err{color:var(--red)}
+.login{max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.login h2{margin:0 0 4px}
+.login p{margin:0 0 16px;color:var(--muted);font-size:15px}
+.login label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.login input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
+.primary{margin-top:18px;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--ok);color:#fff;font-weight:600;font-size:17px}
+.msg{margin-top:12px;font-size:14px;min-height:1.5em}.msg.err{color:var(--red)}
+.deny{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;max-width:520px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="band">
+  <header><h1>Ted team QA admin</h1><a class="link" href="./">Open the counter →</a></header>
+
+  <form class="login" id="login" hidden>
+    <h2>Sign in</h2>
+    <p>Admin access only. Use the same login as the counter.</p>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+    <button class="primary" type="submit">Sign in</button>
+    <div class="msg" id="lmsg"></div>
+  </form>
+
+  <div class="deny" id="deny" hidden><b>This page is for admins only.</b><p>You're signed in as <span id="dme"></span>. Use the <a href="./">counter</a> instead.</p><button class="link" id="out2">Sign out</button></div>
+
+  <div id="app" hidden>
+    <div class="who"><span id="me"></span><button class="link" id="out">Sign out</button></div>
+    <div class="tiles">
+      <div class="tile"><div class="l">Tickets reviewed</div><div class="v" id="tRev">–</div></div>
+      <div class="tile"><div class="l">Approved</div><div class="v" id="tOk" style="color:var(--ok)">–</div></div>
+      <div class="tile"><div class="l">Sent back</div><div class="v" id="tBack" style="color:var(--red)">–</div></div>
+      <div class="tile"><div class="l">Team approval rate</div><div class="v" id="tPct">–</div></div>
+    </div>
+
+    <h2>Who's done what</h2>
+    <div class="people" id="people"></div>
+
+    <div class="bar-row"><h2>Every reviewer × every agent</h2><button class="btn" id="copy">Copy table</button></div>
+    <div class="card"><div class="scroll"><table id="mx"><thead></thead><tbody></tbody><tfoot></tfoot></table></div></div>
+    <p id="status"></p>
+  </div>
+  <p id="boot">Loading…</p>
+</div>
+
+<script type="module">
+// ===================== SETTINGS =====================
+const firebaseConfig = {
+  apiKey: "AIzaSyAKzjCj3336BAitN1eNl1iGMEnOBh8-__s",
+  authDomain: "ted-qa-counter.firebaseapp.com",
+  projectId: "ted-qa-counter",
+  storageBucket: "ted-qa-counter.firebasestorage.app",
+  messagingSenderId: "409159783429",
+  appId: "1:409159783429:web:a909718a17e16f097af86c"
+};
+// Who may open this page (add more emails to give someone admin access).
+const ADMINS = ["ismail.s@forecourteye.com"];
+// Reviewers always shown, even before their first tap. Name = first part of their email.
+const REVIEWERS = ["Ismail", "Ewan", "Anna", "Michelle"];
+// Same agents as the counter.
+const AGENTS = [["shane","Shane"],["logan","Logan"],["noah","Noah"],["yusuf","Yusuf"]];
+// ====================================================
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n = v => Number.isFinite(+v) && +v > 0 ? Math.floor(+v) : 0;
+const pct = (a, b) => a + b ? Math.round(a / (a + b) * 100) + "%" : "–";
+const say = (t, err) => { $("status").textContent = t; $("status").className = err ? "err" : ""; };
+
+const auth = getAuth(initializeApp(firebaseConfig));
+const db = getFirestore();
+let unsub = null, people = [];
+
+function when(ts) {
+  if (!ts || !ts.toDate) return "No taps yet";
+  const d = ts.toDate(), now = new Date(), mins = Math.round((now - d) / 60000);
+  if (mins < 1) return "Last tap just now";
+  if (mins < 60) return `Last tap ${mins} min ago`;
+  const same = d.toDateString() === now.toDateString();
+  return "Last tap " + (same ? "today " : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " ") +
+    d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+}
+
+function render(docs) {
+  // merge stored docs into the fixed reviewer list (plus anyone unexpected)
+  const byName = {};
+  for (const d of docs) { const k = d.name || "Someone"; byName[k] = byName[k] ? sumDocs(byName[k], d) : d; }
+  const names = [...REVIEWERS, ...Object.keys(byName).filter(k => !REVIEWERS.includes(k))];
+  people = names.map(nm => {
+    const d = byName[nm] || {};
+    const per = AGENTS.map(([k, an]) => ({ an, a: n(d[k]), b: n(d[k + "_back"]) }));
+    const a = per.reduce((t, x) => t + x.a, 0), b = per.reduce((t, x) => t + x.b, 0);
+    return { nm, per, a, b, at: d.at };
+  });
+  const TA = people.reduce((t, p) => t + p.a, 0), TB = people.reduce((t, p) => t + p.b, 0);
+  $("tRev").textContent = TA + TB; $("tOk").textContent = TA; $("tBack").textContent = TB; $("tPct").textContent = pct(TA, TB);
+
+  const max = Math.max(1, ...people.flatMap(p => p.per.map(x => x.a + x.b)));
+  $("people").innerHTML = people.map(p => `<div class="p">
+    <div class="ph"><div class="pn">${esc(p.nm)}</div><div class="last">${esc(when(p.at))}</div></div>
+    <div class="big"><div>Reviewed<b>${p.a + p.b}</b></div><div class="okv">Approved<b>${p.a}</b></div><div class="bkv">Sent back<b>${p.b}</b></div><div>Approval rate<b>${pct(p.a, p.b)}</b></div></div>
+    ${p.a + p.b ? p.per.map(x => `<div class="ar"><span>${esc(x.an)}</span>
+      <div class="bar" title="${x.a} approved, ${x.b} sent back"><i class="o" style="width:${x.a / max * 100}%"></i><i class="r" style="width:${x.b / max * 100}%"></i></div>
+      <span class="n"><span class="okc">${x.a}</span> <span class="sl">/</span> <span class="bkc">${x.b}</span></span></div>`).join("")
+      : `<p class="none">Hasn't reviewed anything yet.</p>`}
+  </div>`).join("");
+
+  const t = $("mx");
+  t.tHead.innerHTML = "<tr><th>Reviewer</th>" + AGENTS.map(([, an]) => `<th>${esc(an)} ✓ / ↩</th>`).join("") +
+    "<th>Approved</th><th>Sent back</th><th>Reviewed</th><th>Approval rate</th></tr>";
+  t.tBodies[0].innerHTML = people.map(p => `<tr><td>${esc(p.nm)}</td>` +
+    p.per.map(x => `<td><span class="okc">${x.a}</span> <span class="sl">/</span> <span class="bkc">${x.b}</span></td>`).join("") +
+    `<td>${p.a}</td><td>${p.b}</td><td>${p.a + p.b}</td><td>${pct(p.a, p.b)}</td></tr>`).join("");
+  t.tFoot.innerHTML = "<tr><td>Everyone</td>" + AGENTS.map((_, i) => {
+    const a = people.reduce((s, p) => s + p.per[i].a, 0), b = people.reduce((s, p) => s + p.per[i].b, 0);
+    return `<td><span class="okc">${a}</span> <span class="sl">/</span> <span class="bkc">${b}</span></td>`; }).join("") +
+    `<td>${TA}</td><td>${TB}</td><td>${TA + TB}</td><td>${pct(TA, TB)}</td></tr>`;
+}
+function sumDocs(x, y) { const o = { ...x }; for (const [k] of AGENTS) { o[k] = n(x[k]) + n(y[k]); o[k + "_back"] = n(x[k + "_back"]) + n(y[k + "_back"]); }
+  o.at = [x.at, y.at].filter(Boolean).sort((p, q) => q.toMillis() - p.toMillis())[0]; return o; }
+
+$("copy").addEventListener("click", async () => {
+  const head = ["Reviewer", ...AGENTS.flatMap(([, an]) => [an + " approved", an + " sent back"]), "Approved", "Sent back", "Reviewed", "Approval rate"];
+  const rows = people.map(p => [p.nm, ...p.per.flatMap(x => [x.a, x.b]), p.a, p.b, p.a + p.b, pct(p.a, p.b)]);
+  const tsv = [head, ...rows].map(r => r.join("\t")).join("\n");
+  try { await navigator.clipboard.writeText(tsv); say("Copied. Paste it straight into Excel or an email."); }
+  catch { say("Couldn't copy here. Select the table and copy it instead.", true); }
+});
+
+const lmsg = (t, err) => { $("lmsg").textContent = t; $("lmsg").className = "msg" + (err ? " err" : ""); };
+$("login").addEventListener("submit", async e => {
+  e.preventDefault(); lmsg("Signing in…");
+  try { await signInWithEmailAndPassword(auth, $("em").value.trim(), $("pw").value); }
+  catch (err) { lmsg(err.code === "auth/too-many-requests" ? "Too many attempts. Wait a minute and try again." : "Email or password is wrong.", true); }
+});
+$("out").addEventListener("click", () => signOut(auth));
+$("out2").addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, u => {
+  $("boot").hidden = true;
+  if (unsub) { unsub(); unsub = null; }
+  const isAdmin = !!u && ADMINS.includes(String(u.email).toLowerCase());
+  $("login").hidden = !!u; $("app").hidden = !isAdmin; $("deny").hidden = !u || isAdmin;
+  if (u && !isAdmin) $("dme").textContent = u.email;
+  if (!isAdmin) { $("pw").value = ""; return; }
+  $("me").textContent = "Signed in as " + u.email;
+  render([]); say("Connecting…");
+  unsub = onSnapshot(collection(db, "tallies"), snap => {
+    render(snap.docs.map(d => d.data()));
+    say("Live. Updates the moment anyone taps on the counter.");
+  }, err => say(err.code === "permission-denied" ? "This account can't read the counts." : "Could not load the counts. Reload to try again.", true));
+});
+</script>
+</body>
+</html>
