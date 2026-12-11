@@ -53,6 +53,18 @@ h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:0;font-weight:800;te
 .split{margin-top:10px;font-size:14px;color:var(--muted)}
 button:disabled{opacity:.45;cursor:default}
 @media(max-width:380px){.pair,.stats{grid-template-columns:minmax(0,1fr)}}
+/* by reviewer */
+.rev{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.rev h2{margin:0 0 12px;font-size:22px}
+.scroll{overflow-x:auto}
+.rev table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.rev th,.rev td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.rev th:first-child,.rev td:first-child{text-align:left}
+.rev th{font-size:13px;color:var(--muted);font-weight:600}
+.rev tfoot td{font-weight:800;border-bottom:0}
+.rev .okc{color:var(--ok);font-weight:600}.rev .bkc{color:var(--red);font-weight:600}
+.rev .ag{color:var(--muted)}
+.rev .empty{color:var(--muted);text-align:left}
 #status{margin-top:20px;font-size:14px;color:var(--muted);min-height:1.5em}
 #status.err{color:var(--red)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -81,6 +93,10 @@ button:disabled{opacity:.45;cursor:default}
     <div class="who"><span id="me"></span><button class="link" id="out">Sign out</button></div>
     <div class="grid" id="grid"></div>
     <p id="status"></p>
+    <section class="rev">
+      <h2>By reviewer</h2>
+      <div class="scroll"><table id="revt"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+    </section>
   </div>
   <p id="boot">Loading…</p>
 </div>
@@ -157,6 +173,27 @@ function render() {
   $("tBack").textContent = ready ? TB : "–";
   $("tRev").textContent = ready ? TO + TB : "–";
   $("tPct").textContent = ready ? pct(TO, TB) : "–";
+  renderReviewers();
+}
+
+function renderReviewers() {
+  const t = $("revt");
+  t.tHead.innerHTML = "<tr><th>Reviewer</th>" + AGENTS.map(([, nm]) => `<th>${esc(nm)} ✓ / ↩</th>`).join("") +
+    "<th>Approved</th><th>Sent back</th><th>Reviewed</th><th>Approval rate</th></tr>";
+  if (!ready) { t.tBodies[0].innerHTML = `<tr><td class="empty" colspan="${AGENTS.length + 5}">Loading…</td></tr>`; t.tFoot.innerHTML = ""; return; }
+  const rows = Object.entries(docs).map(([id, d]) => {
+    let a = 0, b = 0;
+    const cells = AGENTS.map(([k]) => { const x = n(d[k]), y = n(d[k + "_back"]); a += x; b += y;
+      return `<td><span class="okc">${x}</span> <span class="ag">/</span> <span class="bkc">${y}</span></td>`; }).join("");
+    const nm = (d.name || "Someone") + (id === me?.uid ? " (you)" : "");
+    return { nm, a, b, html: `<tr><td>${esc(nm)}</td>${cells}<td>${a}</td><td>${b}</td><td>${a + b}</td><td>${pct(a, b)}</td></tr>` };
+  }).filter(r => r.a + r.b > 0).sort((x, y) => (y.a + y.b) - (x.a + x.b));
+  t.tBodies[0].innerHTML = rows.length ? rows.map(r => r.html).join("") :
+    `<tr><td class="empty" colspan="${AGENTS.length + 5}">Nobody has reviewed anything yet.</td></tr>`;
+  let TA = 0, TBk = 0;
+  const tot = AGENTS.map(([k]) => { const x = sum(k), y = sum(k + "_back"); TA += x; TBk += y;
+    return `<td><span class="okc">${x}</span> <span class="ag">/</span> <span class="bkc">${y}</span></td>`; }).join("");
+  t.tFoot.innerHTML = rows.length > 1 ? `<tr><td>Everyone</td>${tot}<td>${TA}</td><td>${TBk}</td><td>${TA + TBk}</td><td>${pct(TA, TBk)}</td></tr>` : "";
 }
 
 grid.addEventListener("click", async e => {
